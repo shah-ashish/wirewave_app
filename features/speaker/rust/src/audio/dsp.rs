@@ -16,21 +16,27 @@ pub fn downmix_to_stereo(samples: &[f32], src_channels: usize, out: &mut Vec<f32
         }
         2 => out.extend_from_slice(samples),
         ch => {
-            // Mix front L/R + center/surround energy gently into stereo without clipping.
+            const CENTER_GAIN: f32 = 0.707;
+            const SURROUND_GAIN: f32 = 0.5;
+            let peak_gain = match ch {
+                3..=5 => 1.0 + CENTER_GAIN,
+                6.. => 1.0 + CENTER_GAIN + SURROUND_GAIN,
+                _ => 1.0,
+            };
             for frame in samples.chunks_exact(ch) {
                 let mut left = frame[0];
                 let mut right = frame[1];
                 if ch >= 3 {
-                    let center = frame[2] * 0.707;
+                    let center = frame[2] * CENTER_GAIN;
                     left += center;
                     right += center;
                 }
                 if ch >= 6 {
-                    left += frame[4] * 0.5;
-                    right += frame[5] * 0.5;
+                    left += frame[4] * SURROUND_GAIN;
+                    right += frame[5] * SURROUND_GAIN;
                 }
-                out.push(left.clamp(-1.0, 1.0));
-                out.push(right.clamp(-1.0, 1.0));
+                out.push(left / peak_gain);
+                out.push(right / peak_gain);
             }
         }
     }
@@ -110,6 +116,14 @@ mod tests {
         let mut out = Vec::new();
         downmix_to_stereo(&[0.5, -0.25], 1, &mut out);
         assert_eq!(out, vec![0.5, 0.5, -0.25, -0.25]);
+    }
+
+    #[test]
+    fn surround_downmix_preserves_headroom_and_relative_levels() {
+        let mut out = Vec::new();
+        downmix_to_stereo(&[1.0, 0.0, 1.0, 0.0, 1.0, 0.0], 6, &mut out);
+        assert!((out[0] - 1.0).abs() < 0.00001);
+        assert!((out[1] - 0.707 / 2.207).abs() < 0.00001);
     }
 
     #[test]

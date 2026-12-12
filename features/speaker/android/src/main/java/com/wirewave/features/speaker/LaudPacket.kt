@@ -19,6 +19,7 @@ data class LaudPacket(
         const val TARGET_SAMPLE_RATE = 48_000
         const val TARGET_CHANNELS = 2
         const val FRAMES_PER_PACKET = 256
+        const val SAMPLE_FORMAT_S16LE_48K = 1
         const val PCM_BYTES_PER_PACKET = FRAMES_PER_PACKET * TARGET_CHANNELS * 2
         const val FLAG_SILENCE = 0x01
 

@@ -10,7 +10,9 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, RwLock,
 };
-use wirewave_core_stream::{ChannelId, UdpDataChannel};
+use wirewave_core_stream::UdpDataChannel;
+#[cfg(windows)]
+use super::packet_pacing::PacketSender;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SpeakerStatus {
@@ -81,6 +83,10 @@ fn run_capture_supervisor(
 ) {
     let mut seq: u32 = 0;
     let mut timestamp_frames: u64 = 0;
+    #[cfg(windows)]
+    let mut sender = PacketSender::start(udp_channel, &rt_handle);
+    #[cfg(not(windows))]
+    let _ = (udp_channel, rt_handle);
 
     while running.load(Ordering::Acquire) {
         let Some(endpoint) = detect_active_playback_endpoint() else {
@@ -103,8 +109,8 @@ fn run_capture_supervisor(
         run_endpoint_loop(
             &endpoint,
             &running,
-            &udp_channel,
-            &rt_handle,
+            #[cfg(windows)]
+            &mut sender,
             &mut seq,
             &mut timestamp_frames,
         );
@@ -119,8 +125,7 @@ fn run_capture_supervisor(
 fn run_endpoint_loop(
     endpoint: &AudioEndpointInfo,
     running: &AtomicBool,
-    udp_channel: &Arc<UdpDataChannel>,
-    rt_handle: &tokio::runtime::Handle,
+    sender: &mut PacketSender,
     seq: &mut u32,
     timestamp_frames: &mut u64,
 ) {
@@ -243,11 +248,7 @@ fn run_endpoint_loop(
                     *seq = seq.wrapping_add(1);
                     *timestamp_frames = timestamp_frames.wrapping_add(FRAMES_PER_PACKET as u64);
 
-                    let packet = header.encode_into(&chunk);
-                    let ch = Arc::clone(udp_channel);
-                    rt_handle.spawn(async move {
-                        let _ = ch.send_datagram(ChannelId::Speaker, &packet).await;
-                    });
+                    sender.enqueue(header.encode_into(&chunk));
                 }
 
                 packet_len = capture.GetNextPacketSize().unwrap_or(0);
@@ -262,8 +263,6 @@ fn run_endpoint_loop(
 fn run_endpoint_loop(
     _endpoint: &AudioEndpointInfo,
     running: &AtomicBool,
-    _udp_channel: &Arc<UdpDataChannel>,
-    _rt_handle: &tokio::runtime::Handle,
     _seq: &mut u32,
     _timestamp_frames: &mut u64,
 ) {

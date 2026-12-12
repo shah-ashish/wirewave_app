@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.2] - 2026-12-12
+
+- Paced Speaker audio over encrypted UDP and bounded the send queue.
+- Improved Android playback recovery, softened brief packet gaps, and added drop and underrun diagnostics.
+- Preserved headroom when mixing surround audio to stereo.
+
 ## [2.0.0] - 2026-11-28
 
 ### Changed

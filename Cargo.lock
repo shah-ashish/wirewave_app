@@ -7088,14 +7088,14 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-compatibility"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "wirewave-core-config",
 ]
 
 [[package]]
 name = "wirewave-core-config"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -7103,7 +7103,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-crypto"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "chacha20poly1305",
  "directories",
@@ -7123,7 +7123,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-discovery"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "hex",
  "serde",
@@ -7135,7 +7135,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-identity"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "directories",
  "hex",
@@ -7150,7 +7150,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-session"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "directories",
  "hex",
@@ -7174,7 +7174,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-stream"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "chacha20poly1305",
  "directories",
@@ -7190,7 +7190,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-transport"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -7201,7 +7201,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-ui"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "wirewave-core-config",
@@ -7209,7 +7209,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-core-updater"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "hex",
  "open",
@@ -7223,7 +7223,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-desktop"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "serde",
@@ -7247,7 +7247,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-feature-connection"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "wirewave-core-config",
@@ -7258,7 +7258,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-feature-mic"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "open",
@@ -7273,7 +7273,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-feature-mouse"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "thiserror 2.0.21",
@@ -7289,7 +7289,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-feature-settings"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "hostname",
@@ -7305,7 +7305,7 @@ dependencies = [
 
 [[package]]
 name = "wirewave-feature-speaker"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "gpui",
  "thiserror 2.0.21",

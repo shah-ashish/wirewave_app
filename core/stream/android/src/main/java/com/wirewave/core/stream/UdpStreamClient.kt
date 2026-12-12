@@ -8,6 +8,7 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 
 /**
@@ -30,6 +31,7 @@ class UdpStreamClient(
     private val recvBuf = ByteArray(UdpCipher.MAX_DATAGRAM_BYTES)
     private val closed = AtomicBoolean(false)
     private val incoming = ArrayBlockingQueue<DecryptedDatagram>(64)
+    private val queueDrops = AtomicLong(0)
     private val receiver = thread(name = "wirewave-udp-receiver", isDaemon = true) {
         while (!closed.get()) {
             val packet = DatagramPacket(recvBuf, recvBuf.size)
@@ -43,7 +45,7 @@ class UdpStreamClient(
                 } else {
                     // Keep real-time playback bounded if its consumer falls behind.
                     if (!incoming.offer(decoded)) {
-                        incoming.poll()
+                        if (incoming.poll() != null) queueDrops.incrementAndGet()
                         incoming.offer(decoded)
                     }
                 }
@@ -79,6 +81,8 @@ class UdpStreamClient(
             null
         }
     }
+
+    fun receiveQueueDropCount(): Long = queueDrops.get()
 
     override fun close() {
         if (!closed.compareAndSet(false, true)) return

@@ -4,6 +4,8 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Process
+import android.os.SystemClock
+import android.util.Log
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Dedicated high-priority AudioTrack consumer writing 48 kHz stereo S16LE frames. */
@@ -54,13 +56,39 @@ class AudioTrackPlayer(private val jitterBuffer: JitterBuffer) {
 
         try {
             track.play()
-            while (running.get()) {
+            var nextReport = SystemClock.elapsedRealtime() + 5_000L
+            var lastStats = jitterBuffer.stats()
+            var lastUnderruns = track.underrunCount
+            playback@ while (running.get()) {
                 val pcm = jitterBuffer.popNext()
-                track.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING)
+                var offset = 0
+                while (offset < pcm.size && running.get()) {
+                    val written = track.write(pcm, offset, pcm.size - offset, AudioTrack.WRITE_BLOCKING)
+                    if (written <= 0) {
+                        if (running.get()) Log.w(TAG, "AudioTrack write stopped at $offset bytes ($written)")
+                        break@playback
+                    }
+                    offset += written
+                }
+                val now = SystemClock.elapsedRealtime()
+                if (now >= nextReport) {
+                    val stats = jitterBuffer.stats()
+                    val underruns = track.underrunCount
+                    if (stats != lastStats || underruns != lastUnderruns) {
+                        Log.d(TAG, "Speaker playback $stats, audio underruns=$underruns")
+                    }
+                    lastStats = stats
+                    lastUnderruns = underruns
+                    nextReport = now + 5_000L
+                }
             }
         } finally {
             track.stop()
             track.release()
         }
+    }
+
+    private companion object {
+        const val TAG = "WireWaveSpeaker"
     }
 }

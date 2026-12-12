@@ -1,5 +1,7 @@
 package com.wirewave.features.speaker
 
+import android.os.SystemClock
+import android.util.Log
 import com.wirewave.core.stream.ChannelId
 import com.wirewave.core.stream.UdpStreamClient
 import kotlinx.coroutines.CancellationException
@@ -61,11 +63,23 @@ class SpeakerEngine(
                 // Punch through desktop firewall so server locks onto our UDP endpoint.
                 repeat(3) { client.sendHello(ChannelId.SPEAKER) }
 
+                var received = 0L
+                var nextReport = SystemClock.elapsedRealtime() + 5_000L
                 while (isActive) {
                     val datagram = client.receiveNext() ?: continue
                     if (datagram.channel != ChannelId.SPEAKER) continue
                     val laud = LaudPacket.decode(datagram.payload) ?: continue
+                    if (laud.channels != LaudPacket.TARGET_CHANNELS ||
+                        laud.sampleFormat != LaudPacket.SAMPLE_FORMAT_S16LE_48K ||
+                        laud.pcmBytes.size != LaudPacket.PCM_BYTES_PER_PACKET
+                    ) continue
                     jitterBuffer.push(laud)
+                    received++
+                    val now = SystemClock.elapsedRealtime()
+                    if (now >= nextReport) {
+                        Log.d("WireWaveSpeaker", "Speaker UDP received=$received, receive queue drops=${client.receiveQueueDropCount()}")
+                        nextReport = now + 5_000L
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
